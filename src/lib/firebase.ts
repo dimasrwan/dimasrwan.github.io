@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
-import { getAuth } from "firebase/auth";
+import { getAuth, setPersistence, browserSessionPersistence } from "firebase/auth";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBR8zH_ZSVdoPWbBBVCKWnOIe0MdF87vMs",
@@ -15,3 +15,9 @@ const firebaseConfig = {
 export const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
 export const auth = getAuth(app);
+
+// Set persistence to session only (clears when browser/tab is closed)
+setPersistence(auth, browserSessionPersistence)
+  .catch((error) => {
+    console.error("Auth persistence error:", error);
+  });
