@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy": "npm run build && scp -i %USERPROFILE%\\.ssh\\id_ed25519_portfolio -P 22 -r dist/* cpaqiki4581@103.119.237.131:~/public_html/"
   },
   "dependencies": {
     "@icons-pack/react-simple-icons": "^13.11.1",

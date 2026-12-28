@@ -1,12 +1,22 @@
-import React, { useState } from 'react'
+import React, { useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useProjects, type Project } from '../../hooks/useProjects'
-import { ExternalLink, X } from 'lucide-react'
+import { ExternalLink, X, ChevronLeft, ChevronRight } from 'lucide-react'
 import { SiGithub } from '@icons-pack/react-simple-icons'
 
 export const Projects: React.FC = () => {
   const { projects, loading, error } = useProjects()
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const scroll = (direction: 'left' | 'right') => {
+    if (!scrollRef.current) return;
+    const scrollAmount = 400;
+    scrollRef.current.scrollBy({
+      left: direction === 'left' ? -scrollAmount : scrollAmount,
+      behavior: 'smooth'
+    });
+  };
 
   return (
     <section id="projects" className="relative py-24 md:py-32 overflow-hidden">
@@ -53,16 +63,38 @@ export const Projects: React.FC = () => {
             </p>
           </motion.div>
         ) : (
-          <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 overflow-x-auto pb-8 pt-2 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-            {projects.map((project, index) => (
-              <motion.div 
-                key={project.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ delay: 0.1 * index, duration: 0.5 }}
-                className="w-[300px] sm:w-[350px] md:w-auto snap-center shrink-0 glass-card rounded-3xl border border-white/10 bg-white/5 overflow-hidden flex flex-col group hover:border-white/20 transition-all duration-500 hover:-translate-y-2"
-              >
+          <div className="relative">
+            {projects.length > 1 && (
+              <div className="hidden md:flex justify-end gap-3 mb-6">
+                <button
+                  onClick={() => scroll('left')}
+                  aria-label="Scroll left"
+                  className="w-11 h-11 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-white/70 hover:text-white transition-colors"
+                >
+                  <ChevronLeft size={20} />
+                </button>
+                <button
+                  onClick={() => scroll('right')}
+                  aria-label="Scroll right"
+                  className="w-11 h-11 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-white/70 hover:text-white transition-colors"
+                >
+                  <ChevronRight size={20} />
+                </button>
+              </div>
+            )}
+            <div
+              ref={scrollRef}
+              className="flex gap-6 sm:gap-8 overflow-x-auto pb-8 pt-2 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+            >
+              {projects.map((project, index) => (
+                <motion.div 
+                  key={project.id}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-50px" }}
+                  transition={{ delay: 0.1 * index, duration: 0.5 }}
+                  className="w-[300px] sm:w-[350px] md:w-[380px] snap-start shrink-0 glass-card rounded-3xl border border-white/10 bg-white/5 overflow-hidden flex flex-col group hover:border-white/20 transition-all duration-500 hover:-translate-y-2"
+                >
                 <div className="h-56 sm:h-64 overflow-hidden bg-white/5 relative">
                   {project.imageUrl ? (
                     <img 
@@ -112,6 +144,7 @@ export const Projects: React.FC = () => {
                 </div>
               </motion.div>
             ))}
+            </div>
           </div>
         )}
 
