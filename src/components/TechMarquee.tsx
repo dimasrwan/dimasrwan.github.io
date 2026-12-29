@@ -6,15 +6,21 @@ import {
   SiFlutter,
   SiNodedotjs,
   SiFirebase,
-  SiFigma
+  SiFigma,
+  SiLaravel,
+  SiPhp,
+  SiVuedotjs
 } from '@icons-pack/react-simple-icons';
 
 const techs = [
   { name: 'React', Icon: SiReact },
   { name: 'Next.js', Icon: SiNextdotjs },
+  { name: 'Vue.js', Icon: SiVuedotjs },
   { name: 'TypeScript', Icon: SiTypescript },
   { name: 'Tailwind CSS', Icon: SiTailwindcss },
   { name: 'Flutter', Icon: SiFlutter },
+  { name: 'Laravel', Icon: SiLaravel },
+  { name: 'PHP', Icon: SiPhp },
   { name: 'Node.js', Icon: SiNodedotjs },
   { name: 'Firebase', Icon: SiFirebase },
   { name: 'Figma', Icon: SiFigma },
