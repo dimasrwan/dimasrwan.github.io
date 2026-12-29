@@ -19,7 +19,7 @@ const ProjectForm: React.FC = () => {
     liveUrl: '',
     githubUrl: ''
   })
-  const [techInput, setTechInput] = useState('')
+  const [uploadingImage, setUploadingImage] = useState(false)
 
   useEffect(() => {
     if (isEditMode && projects.length > 0) {
@@ -41,21 +41,48 @@ const ProjectForm: React.FC = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
   }
 
-  const handleTechAdd = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && techInput.trim()) {
-      e.preventDefault()
-      if (!formData.techStack.includes(techInput.trim())) {
-        setFormData({ ...formData, techStack: [...formData.techStack, techInput.trim()] })
-      }
-      setTechInput('')
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      setError('File harus berupa gambar (JPG, PNG, WebP, dll).')
+      return
     }
-  }
 
-  const removeTech = (techToRemove: string) => {
-    setFormData({
-      ...formData,
-      techStack: formData.techStack.filter(tech => tech !== techToRemove)
-    })
+    setUploadingImage(true)
+    setError('')
+
+    const reader = new FileReader()
+    reader.onload = (event) => {
+      const img = new Image()
+      img.onload = () => {
+        const canvas = document.createElement('canvas')
+        const maxWidth = 1200
+        let { width, height } = img
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width)
+          width = maxWidth
+        }
+        canvas.width = width
+        canvas.height = height
+        const ctx = canvas.getContext('2d')
+        ctx?.drawImage(img, 0, 0, width, height)
+
+        const compressedDataUrl = canvas.toDataURL('image/webp', 0.8)
+        setFormData(prev => ({ ...prev, imageUrl: compressedDataUrl }))
+        setUploadingImage(false)
+      }
+      img.onerror = () => {
+        setError('Gagal membaca file gambar.')
+        setUploadingImage(false)
+      }
+      img.src = event.target?.result as string
+    }
+    reader.onerror = () => {
+      setError('Gagal membaca file gambar.')
+      setUploadingImage(false)
+    }
+    reader.readAsDataURL(file)
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -126,43 +153,44 @@ const ProjectForm: React.FC = () => {
         </div>
 
         <div className="flex flex-col gap-2">
-          <label className="text-sm font-bold text-white/70">Image URL *</label>
-          <input 
-            type="url" 
-            name="imageUrl"
-            value={formData.imageUrl}
-            onChange={handleChange}
-            required
-            className="bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-white/30 transition-colors"
-            placeholder="https://example.com/image.png"
-          />
+          <label className="text-sm font-bold text-white/70">Project Image *</label>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <input 
+              type="text" 
+              name="imageUrl"
+              value={formData.imageUrl.startsWith('data:image/') ? '[Uploaded Image]' : formData.imageUrl}
+              onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+              required
+              className="flex-1 bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-white/30 transition-colors"
+              placeholder="Paste Image URL atau upload gambar..."
+            />
+            <label className="cursor-pointer shrink-0 bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl px-5 py-3 text-sm font-bold text-white flex items-center justify-center gap-2 transition-colors">
+              <span>{uploadingImage ? 'Memproses...' : 'Upload Gambar'}</span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                disabled={uploadingImage}
+                className="hidden"
+              />
+            </label>
+          </div>
           {formData.imageUrl && (
-            <div className="mt-2 h-32 w-full sm:w-48 rounded-xl overflow-hidden border border-white/10 bg-black/50">
-              <img src={formData.imageUrl} alt="Preview" className="w-full h-full object-cover" onError={(e) => (e.currentTarget.style.display = 'none')} />
+            <div className="mt-2 flex items-start gap-3">
+              <div className="h-32 w-full sm:w-48 rounded-xl overflow-hidden border border-white/10 bg-black/50">
+                <img src={formData.imageUrl} alt="Preview" className="w-full h-full object-cover" onError={(e) => (e.currentTarget.style.display = 'none')} />
+              </div>
+              {formData.imageUrl.startsWith('data:image/') && (
+                <button
+                  type="button"
+                  onClick={() => setFormData({ ...formData, imageUrl: '' })}
+                  className="text-xs text-red-400 hover:text-red-300 mt-1"
+                >
+                  Hapus gambar
+                </button>
+              )}
             </div>
           )}
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <label className="text-sm font-bold text-white/70">Tech Stack (Press Enter to add)</label>
-          <input 
-            type="text" 
-            value={techInput}
-            onChange={(e) => setTechInput(e.target.value)}
-            onKeyDown={handleTechAdd}
-            className="bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-white/30 transition-colors"
-            placeholder="e.g. React"
-          />
-          <div className="flex flex-wrap gap-2 mt-2">
-            {formData.techStack.map(tech => (
-              <div key={tech} className="bg-white/10 px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-2">
-                {tech}
-                <button type="button" onClick={() => removeTech(tech)} className="text-white/50 hover:text-white">
-                  &times;
-                </button>
-              </div>
-            ))}
-          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
